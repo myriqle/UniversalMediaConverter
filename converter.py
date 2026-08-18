@@ -17,14 +17,6 @@ ctk.set_default_color_theme("blue")
 # Hide console window when spawning subprocesses on Windows
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-
-# BUNDLED BINARY RESOLUTION
-#
-# The app ships ffmpeg / ffmpeg.exe and yt-dlp / yt-dlp.exe next to the
-# executable (see the build/README notes). We look for those first so end
-# users never have to install anything themselves. If they're missing
-# (e.g. running from source during development) we fall back to PATH.
-
 def get_app_dir():
     """Directory the running exe lives in (or the script dir when not frozen)."""
     if getattr(sys, "frozen", False):
@@ -143,10 +135,6 @@ def detect_gpu_vendors():
 def detect_gpu_encoder():
     vendors = detect_gpu_vendors()
 
-    # Only test the encoder(s) for vendors we've actually confirmed are present.
-    # This avoids FFmpeg's h264_amf encoder occasionally reporting a false-positive
-    # success on a trivial 1-frame test even on machines with no AMD GPU at all,
-    # which was previously causing NVENC/QSV machines to be misreported as AMF.
     candidates = []
     if "nvidia" in vendors:
         candidates.append(("nvenc", "h264_nvenc"))
@@ -155,9 +143,6 @@ def detect_gpu_encoder():
     if "intel" in vendors:
         candidates.append(("qsv", "h264_qsv"))
 
-    # If vendor detection failed outright (non-Windows, WMI blocked, etc.), fall back
-    # to testing every encoder, but with NVENC checked first since it's the most
-    # common discrete GPU and the least prone to this false-positive behavior.
     if not candidates:
         candidates = [("nvenc", "h264_nvenc"), ("amf", "h264_amf"), ("qsv", "h264_qsv")]
 
@@ -182,10 +167,13 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
 
         icon_path = get_icon_path()
         if icon_path and sys.platform == "win32":
-            try:
-                self.iconbitmap(icon_path)
-            except Exception:
-                pass
+
+            def _apply_icon(path=icon_path):
+                try:
+                    self.iconbitmap(path)
+                except Exception:
+                    pass
+            self.after(300, _apply_icon)
 
         # Pre-flight Check
         self.ffmpeg_available = check_ffmpeg_installed()
@@ -247,9 +235,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
         self.tab_converter = self.tabview.add("🔄 Converter")
         self.tab_downloader = self.tabview.add("⬇️ YouTube Downloader")
 
-        # ==========================================
-        # TAB 1: CONVERTER (100% Original Logic)
-        # ==========================================
         self.tab_converter.grid_columnconfigure(0, weight=1)
         self.tab_converter.grid_rowconfigure(0, weight=1) # Queue expands
 
@@ -370,9 +355,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
             command=self._open_output_folder
         )
 
-        # ==========================================
-        # TAB 2: YOUTUBE DOWNLOADER
-        # ==========================================
         self.tab_downloader.grid_columnconfigure(0, weight=1)
         
         # URL Input
@@ -452,11 +434,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
             command=self._open_dl_output_folder
         )
         self.dl_open_folder_btn.pack(side="right", padx=15, pady=(0, 15))
-
-
-    # ==========================================
-    # GLOBAL & CONVERTER METHODS (Unchanged)
-    # ==========================================
 
     def _setup_shortcuts(self):
         """Bind lightweight keyboard shortcuts."""
@@ -813,10 +790,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
         target_ext = self.format_dropdown.get().lower()
         is_stream_copy = self.stream_copy_var.get()
 
-        # Dynamic Core-Aware Threading (Max 4 workers, min 1, scales to hardware).
-        # GPU encoders (NVENC/AMF/QSV) commonly cap concurrent encode sessions on
-        # consumer hardware, so we deliberately keep the pool smaller when a
-        # hardware encoder is in play to avoid stalled/failed sessions.
         cpu_cores = os.cpu_count() or 2
         if self.gpu_type != "cpu" and not is_stream_copy:
             max_workers = 2
@@ -876,10 +849,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
             self.status_info_label.configure(text="Batch Processing Complete!")
             self.open_folder_btn.pack(side="right", padx=15, pady=(0, 10))
 
-    # ==========================================
-    # YOUTUBE DOWNLOADER METHODS
-    # ==========================================
-
     def _browse_dl_output_folder(self):
         folder = filedialog.askdirectory()
         if folder:
@@ -918,8 +887,6 @@ class ModernConverterApp(ctk.CTk, TkinterDnD.DnDWrapper):
         
         threading.Thread(target=self._download_worker, args=(url,), daemon=True).start()
         
-    # Matches lines like:
-    # [download]  42.7% of  118.34MiB at    3.21MiB/s ETA 00:22
     _DL_PROGRESS_RE = re.compile(
         r"\[download\]\s+(\d{1,3}(?:\.\d)?)%\s+of\s+\S+\s+at\s+(\S+)\s+ETA\s+(\S+)"
     )
