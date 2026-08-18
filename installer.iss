@@ -19,7 +19,7 @@
 
 #define MyAppName "Universal Media Toolkit"
 #define MyAppVersion "1.4.0"
-#define MyAppPublisher "Josh Niemand"
+#define MyAppPublisher "Your Name Here"
 #define MyAppExeName "converter.exe"
 #define MyAppIcon "icon.ico"
 
@@ -45,10 +45,11 @@ WizardStyle=modern
 SetupIconFile={#MyAppIcon}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 ; No admin rights required - installs to the user's own AppData\Local
-; instead of Program Files. Switch to "admin" + {autopf} above if you'd
-; rather require elevation and install machine-wide for all users.
+; instead of Program Files. {autopf} automatically resolves to the correct
+; location for whichever mode PrivilegesRequired below puts us in. Switch
+; PrivilegesRequired to "admin" if you'd rather require elevation and
+; install machine-wide for all users instead.
 PrivilegesRequired=lowest
-;DefaultDirName={autopf}\{#MyAppName}
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Languages]
