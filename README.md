@@ -4,12 +4,12 @@ A lightweight desktop app for batch converting video, audio, and image files, pl
 
 ## Features
 
-- **Batch conversion** — drag & drop (or file-picker) queue of video, audio, and image files, converted in parallel
-- **Hardware-accelerated encoding** — automatically detects and uses NVIDIA NVENC, AMD AMF, or Intel QSV when available, falling back to CPU (libx264) otherwise
-- **Fast Remux mode** — stream-copy (`-c copy`) for near-instant container swaps without re-encoding
-- **Live progress** — per-file percentage plus a smoothly animated overall batch progress bar
-- **YouTube downloader** — grab video (MP4) or audio-only (MP3) from a URL, with live download progress
-- **Zero setup for end users** — FFmpeg, FFprobe, and yt-dlp are bundled; nothing extra to install
+- **Batch conversion** - drag & drop (or file-picker) queue of video, audio, and image files, converted in parallel
+- **Hardware-accelerated encoding** - automatically detects and uses NVIDIA NVENC, AMD AMF, or Intel QSV when available, falling back to CPU (libx264) otherwise
+- **Fast Remux mode** - stream-copy (`-c copy`) for near-instant container swaps without re-encoding
+- **Live progress** - per-file percentage plus a smoothly animated overall batch progress bar
+- **YouTube downloader** - grab video (MP4) or audio-only (MP3) from a URL, with live download progress
+- **Zero setup for end users** - FFmpeg, FFprobe, and yt-dlp are bundled; nothing extra to install
 
 ## Download
 
@@ -34,9 +34,9 @@ python converter.py
 
 This project builds to a standalone Windows executable via [Nuitka](https://nuitka.net/), then packages that into a proper installer via [Inno Setup](https://jrsoftware.org/isdl.php) — so end users never see the raw DLLs/binaries, just a normal Setup.exe.
 
-**1. Grab the bundled binaries** (not included in this repo — see [`.gitignore`](.gitignore)) and place them next to `converter.py`:
-- `ffmpeg.exe` + `ffprobe.exe` — static build from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) or [BtbN](https://github.com/BtbN/FFmpeg-Builds/releases) (LGPL build recommended)
-- `yt-dlp.exe` — from the [official releases](https://github.com/yt-dlp/yt-dlp/releases)
+**1. Grab the bundled binaries** (not included in this repo - see [`.gitignore`](.gitignore)) and place them next to `converter.py`:
+- `ffmpeg.exe` + `ffprobe.exe` - static build from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) or [BtbN](https://github.com/BtbN/FFmpeg-Builds/releases) (LGPL build recommended)
+- `yt-dlp.exe` - from the [official releases](https://github.com/yt-dlp/yt-dlp/releases)
 
 **2. Compile with Nuitka:**
 ```bash
@@ -49,8 +49,8 @@ Open `installer.iss` in [Inno Setup](https://jrsoftware.org/isdl.php) and compil
 
 ## Usage
 
-- **Converter tab** — drag files into the queue (or `Ctrl+O`), pick a category and target format, optionally enable Fast Remux, then hit Start Batch (`Enter`).
-- **YouTube Downloader tab** — paste a URL, pick Video or Audio, and hit Start Download.
+- **Converter tab** - drag files into the queue (or `Ctrl+O`), pick a category and target format, optionally enable Fast Remux, then hit Start Batch (`Enter`).
+- **YouTube Downloader tab** - paste a URL, pick Video or Audio, and hit Start Download.
 
 ## A note on the YouTube Downloader
 
